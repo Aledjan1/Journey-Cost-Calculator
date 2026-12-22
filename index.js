@@ -32,6 +32,19 @@ const costPerPerson = document.querySelector("#cost-per-person");
 const costPerMile = document.querySelector("#cost-per-mile");
 const returnCost = document.querySelector("#return-cost");
 
+const formFields = [
+  vehicleYear,
+  vehicleMake,
+  vehicleModel,
+  vehicleEngine,
+  fuelType,
+  fuelEfficiency,
+  startPoint,
+  destinationInput,
+  fuelPrice,
+  travellers,
+];
+
 const themeSwitcher = (isLight) => {
   app.classList.toggle("light-mode", isLight);
   lightMode.classList.toggle("active", isLight);
@@ -39,17 +52,17 @@ const themeSwitcher = (isLight) => {
 };
 
 const populateYears = (vehicles) => {
-  const year = [];
-  vehicles.forEach((element) => {
-    if (!year.includes(element.year)) {
-      year.push(element.year);
+  const years = [];
+  vehicles.forEach((vehicle) => {
+    if (!years.includes(vehicle.year)) {
+      years.push(vehicle.year);
     }
   });
 
-  year.forEach((element) => {
+  years.forEach((year) => {
     const option = document.createElement("option");
-    option.value = element;
-    option.textContent = element;
+    option.value = year;
+    option.textContent = year;
     vehicleYear.append(option);
   });
 };
@@ -57,16 +70,16 @@ const populateYears = (vehicles) => {
 const populateMake = (vehicles, selectedYear) => {
   resetSelect(vehicleMake, "Select make");
   const makes = [];
-  vehicles.forEach((element) => {
-    if (element.year === selectedYear && !makes.includes(element.make)) {
-      makes.push(element.make);
+  vehicles.forEach((vehicle) => {
+    if (vehicle.year === selectedYear && !makes.includes(vehicle.make)) {
+      makes.push(vehicle.make);
     }
   });
 
-  makes.forEach((element) => {
+  makes.forEach((make) => {
     const option = document.createElement("option");
-    option.value = element;
-    option.textContent = element;
+    option.value = make;
+    option.textContent = make;
     vehicleMake.append(option);
   });
 };
@@ -74,20 +87,20 @@ const populateMake = (vehicles, selectedYear) => {
 const populateModels = (vehicles, selectedYear, selectedMake) => {
   resetSelect(vehicleModel, "Select model");
   const models = [];
-  vehicles.forEach((element) => {
+  vehicles.forEach((vehicle) => {
     if (
-      element.year === selectedYear &&
-      element.make === selectedMake &&
-      !models.includes(element.model)
+      vehicle.year === selectedYear &&
+      vehicle.make === selectedMake &&
+      !models.includes(vehicle.model)
     ) {
-      models.push(element.model);
+      models.push(vehicle.model);
     }
   });
 
-  models.forEach((element) => {
+  models.forEach((model) => {
     const option = document.createElement("option");
-    option.value = element;
-    option.textContent = element;
+    option.value = model;
+    option.textContent = model;
     vehicleModel.append(option);
   });
 };
@@ -100,21 +113,21 @@ const populateEngine = (
 ) => {
   resetSelect(vehicleEngine, "Select engine");
   const engines = [];
-  vehicles.forEach((element) => {
+  vehicles.forEach((vehicle) => {
     if (
-      element.year === selectedYear &&
-      element.make === selectedMake &&
-      element.model === selectedModel &&
-      !engines.includes(element.engine)
+      vehicle.year === selectedYear &&
+      vehicle.make === selectedMake &&
+      vehicle.model === selectedModel &&
+      !engines.includes(vehicle.engine)
     ) {
-      engines.push(element.engine);
+      engines.push(vehicle.engine);
     }
   });
 
-  engines.forEach((element) => {
+  engines.forEach((engine) => {
     const option = document.createElement("option");
-    option.value = element;
-    option.textContent = element;
+    option.value = engine;
+    option.textContent = engine;
     vehicleEngine.append(option);
   });
 };
@@ -126,15 +139,18 @@ const populateVehicleDetails = (
   selectedModel,
   selectedEngine,
 ) => {
-  vehicles.forEach((element) => {
+  vehicles.forEach((vehicle) => {
     if (
-      element.year === selectedYear &&
-      element.make === selectedMake &&
-      element.model === selectedModel &&
-      element.engine === selectedEngine
+      vehicle.year === selectedYear &&
+      vehicle.make === selectedMake &&
+      vehicle.model === selectedModel &&
+      vehicle.engine === selectedEngine
     ) {
-      fuelType.value = element.fuel;
-      fuelEfficiency.value = element.mpg;
+      fuelType.value = vehicle.fuel;
+      fuelEfficiency.value = vehicle.mpg;
+
+      removeError(fuelType);
+      removeError(fuelEfficiency);
     }
   });
 };
@@ -150,7 +166,10 @@ const resetSelect = (selectElement, placeholder) => {
 
 const showVehicleImage = (selectedMake, selectedModel) => {
   const make = selectedMake.toLowerCase().replaceAll(" ", "-");
-  const model = selectedModel.toLowerCase().replaceAll(" ", "-").replaceAll("+", "-plus");
+  const model = selectedModel
+    .toLowerCase()
+    .replaceAll(" ", "-")
+    .replaceAll("+", "-plus");
 
   vehicleImage.src = `images/${make}-${model}.jpg`;
   vehicleImage.hidden = false;
@@ -161,25 +180,38 @@ const resetVehicleImage = () => {
   vehicleImage.removeAttribute("src");
   vehicleImage.hidden = true;
   vehiclePlaceholder.hidden = false;
-}
+};
 
-const removeError = (element) => {
-  element.classList.remove("error");
-}
+const removeError = (inputField) => {
+  inputField.classList.remove("error");
 
-const addError = (element, message) => {
-  element.classList.add("error");
-  
-  const field = element.closest(".field");
+  const fieldContainer = inputField.closest(".field");
+  const error = fieldContainer.querySelector(".field-error");
+  if (error) {
+    error.remove();
+  }
+};
+
+const addError = (inputField, message) => {
+  inputField.classList.add("error");
+
+  const fieldConteiner = inputField.closest(".field");
   const error = document.createElement("p");
 
   error.classList.add("field-error");
   error.textContent = message;
-  field.append(error);
-}
+  fieldConteiner.append(error);
+};
+
 const validateInputs = () => {
   errorMessage.textContent = "";
+
+  formFields.forEach((inputField) => {
+    removeError(inputField);
+  });
+
   let isValid = true;
+
   const mpg = Number(fuelEfficiency.value);
   const start = startPoint.value.trim();
   const destination = destinationInput.value.trim();
@@ -189,7 +221,7 @@ const validateInputs = () => {
   if (vehicleYear.value === "") {
     addError(vehicleYear, "Select a year");
     isValid = false;
-  } 
+  }
   if (vehicleMake.value === "") {
     addError(vehicleMake, "Select a make");
     isValid = false;
@@ -229,12 +261,40 @@ const validateInputs = () => {
   if (isValid === false) {
     return;
   }
-}
+};
+
+const calculateTripDistance = (distance, isRoundTrip) => {
+  if (isRoundTrip === true) {
+    return distance * 2;
+  } else {
+    return distance;
+  }
+};
+
+const calculateFuelRequired = (distance, mpg) => {
+  const gallons = distance / mpg;
+  const litres = gallons * 4.54609;
+  return litres;
+};
+
+const calculateCostTotal = (litres, pricePerLitre) => litres * pricePerLitre;
+
+const calculateCostPerPerson = (totalCost, travellers) =>
+  totalCost / travellers;
+
+const calculateCostPerMile = (totalCost, distance) => totalCost / distance;
+
+const formatCurrency = (amount) => {
+  return amount.toLocaleString("en-GB", {
+    style: "currency",
+    currency: "GBP",
+  });
+};
 
 vehicleImage.addEventListener("error", () => {
   vehicleImage.hidden = true;
   vehiclePlaceholder.hidden = false;
-})
+});
 
 vehicleYear.addEventListener("change", function () {
   const year = Number(vehicleYear.value);
@@ -265,9 +325,8 @@ vehicleModel.addEventListener("change", function () {
   if (model === "") {
     resetVehicleImage();
   } else {
-    showVehicleImage(make, model)
+    showVehicleImage(make, model);
   }
-  
 });
 
 vehicleEngine.addEventListener("change", function () {
@@ -278,10 +337,38 @@ vehicleEngine.addEventListener("change", function () {
   populateVehicleDetails(vehicles, year, make, model, engine);
 });
 
-calculateBtn.addEventListener("click", function() {
+formFields.forEach((inputField) => {
+  inputField.addEventListener("input", function () {
+    removeError(inputField);
+  });
+});
+
+calculateBtn.addEventListener("click", function () {
   if (validateInputs() === false) {
     return;
-  };
+  }
+  const miles = 100;
+  const mpg = Number(fuelEfficiency.value);
+  const fuel = Number(fuelPrice.value);
+  const people = Number(travellers.value);
+  const tripRound = roundTrip.checked;
+
+  const totalDistance = calculateTripDistance(miles, tripRound);
+  const totalLitres = calculateFuelRequired(totalDistance, mpg);
+  const totalCostTrip = calculateCostTotal(totalLitres, fuel);
+  const perPerson = calculateCostPerPerson(totalCostTrip, people);
+  const perMile = calculateCostPerMile(totalCostTrip, totalDistance);
+
+  distanceWay.textContent = `${totalDistance} mi`;
+  totalCost.textContent = formatCurrency(totalCostTrip);
+  fuelRequired.textContent = `${totalLitres.toFixed(2)} L`;
+  costPerPerson.textContent = formatCurrency(perPerson);
+  costPerMile.textContent = formatCurrency(perMile);
+  
+  const returnTrip = miles * 2;
+  const amountLitres = calculateFuelRequired(returnTrip, mpg);
+  const costTrip = calculateCostTotal(amountLitres, fuel);
+  returnCost.textContent = formatCurrency(costTrip);
 });
 
 populateYears(vehicles);
@@ -293,3 +380,4 @@ lightMode.addEventListener("click", function () {
 darkMode.addEventListener("click", function () {
   themeSwitcher(false);
 });
+
