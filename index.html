@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FuelRoute - Journey Cost Calculator</title>
     <link rel="stylesheet" href="index.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="map.css" />
   </head>
   <body>
     <div class="app">
@@ -17,7 +22,9 @@
 
         <div class="theme-switch">
           <button type="button" id="light-mode" title="Light mode">☀</button>
-          <button type="button" id="dark-mode" class="active" title="Dark mode">☾</button>
+          <button type="button" id="dark-mode" class="active" title="Dark mode">
+            ☾
+          </button>
         </div>
       </header>
 
@@ -101,7 +108,7 @@
             <div class="field">
               <label for="start-point">Starting point</label>
               <input
-                type="text"
+                type="search"
                 id="start-point"
                 placeholder="e.g. Bedford, UK"
                 autocomplete="off"
@@ -112,7 +119,7 @@
             <div class="field">
               <label for="destination">Destination</label>
               <input
-                type="text"
+                type="search"
                 id="destination"
                 placeholder="e.g. Cambridge, UK"
                 autocomplete="off"
@@ -243,6 +250,7 @@
         </section>
       </main>
     </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="vehicles.js"></script>
     <script src="index.js"></script>
   </body>
